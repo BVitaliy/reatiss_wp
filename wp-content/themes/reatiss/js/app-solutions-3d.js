@@ -25,7 +25,10 @@ const IMG = "img/home/solutions-3d/";
 
 // bare (?solrender): no services, the model centred in the whole canvas —
 // used to render the frames of the mobile video (video/solutions-mobile.mp4)
-export function mount(section, { gsap, ScrollTrigger, debugProgress = null, imgBase = "", bare = false }) {
+// mode (block setting / ?solscroll=): standard — scrubbed over the long
+// section; fast — the same over a section half as long (twice the frames per
+// scroll); steps — three stops, every scroll plays the next stage
+export function mount(section, { gsap, ScrollTrigger, debugProgress = null, imgBase = "", bare = false, mode = "standard" }) {
   const host = section.querySelector(".js-solutions-scene");
   const inner = section.querySelector(".home-solutions__inner");
   const title = section.querySelector(".home-solutions__title");
@@ -1006,7 +1009,11 @@ export function mount(section, { gsap, ScrollTrigger, debugProgress = null, imgB
     .to(lidGroup.position, { x: L, y: 3.1, duration: 1.4 }, 7.9)
     .to(dieGroup.position, { x: RX, y: 0, z: 0, duration: 1.3 }, 8.0)
     .to(dieGroup.scale, { x: 2.2, y: 2.2, z: 2.2, duration: 1.3 }, 8.0);
-  dieLayers.forEach((layer, i) => tl.to(layer.position, { y: -1.3 + i * 0.87, duration: 1.2 }, 8.6 + i * 0.07));
+  // the die layers spread to the spots dieLayout() works out for the screen
+  // (equal gaps, left edges in line); render() applies `spread`
+  const dieSpread = dieLayers.map(() => ({ v: 0 }));
+  const dieSpot = dieLayers.map((l, i) => ({ x: 0, y: -1.3 + i * 0.87 }));
+  dieSpread.forEach((s, i) => tl.to(s, { v: 1, duration: 1.2 }, 8.6 + i * 0.07));
 
   // → 11: hold with the services on screen
   tl.to({}, { duration: 1 }, 10);
@@ -1091,6 +1098,82 @@ export function mount(section, { gsap, ScrollTrigger, debugProgress = null, imgB
       box.zoneM = box.h / 2;
       box.fit = Math.max((FINAL_W * box.h) / (tan * box.w * 0.74), (FINAL_H * box.h) / (tan * box.h * 0.74)) / FINAL_DIST;
     }
+    dieLayout();
+  }
+
+  // The die column (client, Dec 2): equal gaps between the layers on screen
+  // — a little more than the widest one used to be — and their left edges on
+  // one vertical line, as the package column's inner edges. Equal steps in
+  // the world come out uneven through the perspective, so the spots are
+  // solved against the final shot's camera (the layer stack's centre stays).
+  const DIE_GAP = 0.42; // gap on screen, × the mean layer height
+  const DIE_FROM = dieSpot.map((s) => s.y); // the old even steps
+  const probe = new THREE.PerspectiveCamera();
+  const pv = new THREE.Vector3();
+  const DIE_CORNERS = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+
+  // screen box of layer i at (lx, ly) in the die group: left, top, bottom px
+  function dieRect(lx, ly) {
+    const r = { l: Infinity, t: Infinity, b: -Infinity };
+    DIE_CORNERS.forEach(([sx, sz]) => {
+      // pkg flipped (x, y, z) → (x, -y, -z); die group at RX, scale 2.2;
+      // the face on show is the layer's local bottom (y 0)
+      pv.set(P0.x + RX + 2.2 * (lx + (sx * DIE.w) / 2), P0.y - 2.2 * ly, P0.z - 2.2 * ((sz * DIE.d) / 2)).project(probe);
+      const x = ((pv.x + 1) / 2) * box.w;
+      const y = ((1 - pv.y) / 2) * box.h;
+      r.l = Math.min(r.l, x);
+      r.t = Math.min(r.t, y);
+      r.b = Math.max(r.b, y);
+    });
+    return r;
+  }
+
+  // smallest v in [lo, hi] with f(v) ≥ goal (f grows with v)
+  function solve(f, goal, lo, hi) {
+    for (let n = 0; n < 40; n++) {
+      const mid = (lo + hi) / 2;
+      if (f(mid) < goal) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+
+  function dieLayout() {
+    cameraAt(tl.duration(), box.fit);
+    probe.fov = camera.fov;
+    probe.aspect = camera.aspect;
+    probe.near = camera.near;
+    probe.far = camera.far;
+    probe.position.copy(camPos);
+    probe.lookAt(camTgt);
+    probe.updateProjectionMatrix();
+    probe.updateMatrixWorld();
+
+    const n = dieLayers.length;
+    const rects = DIE_FROM.map((y) => dieRect(0, y));
+    const gap = (DIE_GAP * rects.reduce((s, r) => s + r.b - r.t, 0)) / n;
+    const centre = (rects[0].t + rects[n - 1].b) / 2;
+
+    // from a top layer at y0 down: each next one a gap under the last;
+    // returns the column's centre on screen (lower on screen = larger y)
+    const ys = [];
+    const stack = (y0) => {
+      ys[0] = y0;
+      let bottom = dieRect(0, y0).b;
+      for (let i = 1; i < n; i++) {
+        ys[i] = solve((y) => dieRect(0, y).t, bottom + gap, ys[i - 1], ys[i - 1] + 4);
+        bottom = dieRect(0, ys[i]).b;
+      }
+      return (dieRect(0, y0).t + bottom) / 2;
+    };
+    stack(solve(stack, centre, DIE_FROM[0] - 3, DIE_FROM[0] + 3));
+
+    // left edges on the line of the column's mean left edge
+    const left = ys.reduce((s, y) => s + dieRect(0, y).l, 0) / n;
+    ys.forEach((y, i) => {
+      dieSpot[i].y = y;
+      dieSpot[i].x = solve((x) => dieRect(x, y).l, left, -2, 2);
+    });
   }
 
   let shown = null;
@@ -1166,6 +1249,11 @@ export function mount(section, { gsap, ScrollTrigger, debugProgress = null, imgB
     camera.position.set(camPos.x + pointer.sx * 1.2, camPos.y - pointer.sy * 0.8, camPos.z);
     camera.lookAt(camTgt);
     if (bare) centreSubject(t);
+    dieLayers.forEach((layer, i) => {
+      const s = dieSpread[i].v;
+      layer.position.x = dieSpot[i].x * s;
+      layer.position.y = THREE.MathUtils.lerp(i * 0.012, dieSpot[i].y, s);
+    });
 
     fans.forEach((f) => (f.userData.blades.rotation.y -= dt * 3));
     boardGlowMat.emissiveIntensity = glow.v * (0.85 + 0.15 * Math.sin(elapsed * 2.2));
@@ -1185,14 +1273,89 @@ export function mount(section, { gsap, ScrollTrigger, debugProgress = null, imgB
   window.addEventListener("resize", resize);
   resize();
 
-  const st = ScrollTrigger.create({
+  const st = mode === "steps" && debugProgress === null && !bare ? stepper() : ScrollTrigger.create({
     trigger: section,
     start: "top top",
     end: "bottom bottom",
-    scrub: debugProgress !== null ? true : 1.2,
+    scrub: debugProgress !== null ? true : mode === "fast" ? 0.9 : 1.2,
     animation: tl,
     onRefresh: resize,
   });
+
+  // Steps (client, Dec 2: "the last block in three mouse scrolls"): the
+  // sticky range holds three stops + a short tail. A scroll past the stop
+  // you're on glides the page to the next one while that stage plays — the
+  // wheel is locked till it's done (Lenis), so one scroll = one stage.
+  // Outside the range the scroll is free; native scroll (no Lenis) plays the
+  // stages as their stops are passed.
+  function stepper() {
+    const STOPS = [0, 4.2, 7.85, tl.duration()]; // board out · die out · services
+    const last = STOPS.length - 1;
+    const lenis = window.lenis;
+    let stage = 0;
+    let busy = false;
+    let play = null;
+
+    const stepPx = (self) => (self.end - self.start) / (last + 0.6);
+
+    function playTo(to, dur) {
+      stage = to;
+      if (play) play.kill();
+      play = tl.tweenTo(STOPS[to], { duration: dur, ease: "power1.inOut" });
+    }
+
+    function check(self) {
+      if (busy) return;
+      const s = self.scroll() - self.start;
+      const k = stepPx(self);
+      const pad = Math.min(30, k * 0.1);
+      // out of the sticky range: no gliding, just the matching end state
+      if (s <= 0 || s >= self.end - self.start) {
+        const to = s <= 0 ? 0 : last;
+        if (to !== stage) playTo(to, 0.8);
+        return;
+      }
+      let to = stage;
+      if (s > stage * k + pad) to = s > (stage + 1.5) * k ? Math.round(s / k) : stage + 1;
+      else if (s < stage * k - pad) to = s < (stage - 1.5) * k ? Math.round(s / k) : stage - 1;
+      to = Math.max(0, Math.min(last, to));
+      if (to === stage) return;
+      const dur = THREE.MathUtils.clamp(Math.abs(STOPS[to] - tl.time()) * 0.45, 0.9, 2);
+      playTo(to, dur);
+      if (!lenis) return;
+      busy = true;
+      lenis.scrollTo(self.start + to * k, {
+        duration: dur,
+        easing: (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2),
+        lock: true,
+        force: true,
+        onComplete: () => {
+          busy = false;
+          if (alive) check(self);
+        },
+      });
+    }
+
+    const trigger = ScrollTrigger.create({
+      trigger: section,
+      start: "top top",
+      end: "bottom bottom",
+      onUpdate: check,
+      onToggle: check,
+      onRefresh: resize,
+    });
+    // opened mid-scene (reload, anchor): the nearest stage, no animation
+    const s0 = trigger.scroll() - trigger.start;
+    stage = s0 <= 0 ? 0 : Math.max(0, Math.min(last, Math.round(s0 / stepPx(trigger))));
+    tl.time(STOPS[stage]);
+
+    return {
+      kill() {
+        if (play) play.kill();
+        trigger.kill();
+      },
+    };
+  }
 
   let alive = true;
   const loader = new THREE.TextureLoader();

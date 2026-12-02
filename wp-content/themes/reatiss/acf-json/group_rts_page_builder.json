@@ -611,6 +611,25 @@
                             "key": "field_1985c835736dd6d9"
                         },
                         {
+                            "type": "select",
+                            "name": "scroll_mode",
+                            "label": "Scroll animation",
+                            "instructions": "Desktop 3D scene (≥1200 px). Standard: a long, smooth scroll. Faster: about twice as many frames per scroll. Steps: every scroll plays the next stage — three wheel scrolls to the services. Try any mode on the site before choosing: add ?solscroll=standard, ?solscroll=fast or ?solscroll=steps to the page address.",
+                            "wrapper": {
+                                "width": "100"
+                            },
+                            "choices": {
+                                "standard": "Standard",
+                                "fast": "Faster",
+                                "steps": "Steps (three scrolls)"
+                            },
+                            "default_value": "standard",
+                            "return_format": "value",
+                            "ui": 0,
+                            "allow_null": 0,
+                            "key": "field_977b72156a896358"
+                        },
+                        {
                             "type": "repeater",
                             "name": "items",
                             "label": "Items",
@@ -1588,6 +1607,80 @@
                             "ui": 1,
                             "default_value": 0,
                             "key": "field_c7bec681390c56b3"
+                        },
+                        {
+                            "type": "textarea",
+                            "name": "title",
+                            "label": "Title",
+                            "wrapper": {
+                                "width": "55"
+                            },
+                            "rows": 2,
+                            "new_lines": "br",
+                            "instructions": "Optional: a heading over the video, as on the page banner. Enter = line break. Empty — the video alone.",
+                            "key": "field_5eafcd9df13558ea"
+                        },
+                        {
+                            "type": "select",
+                            "name": "title_tag",
+                            "label": "Title tag",
+                            "wrapper": {
+                                "width": "15"
+                            },
+                            "instructions": "SEO: one H1 per page.",
+                            "choices": {
+                                "h1": "H1",
+                                "h2": "H2",
+                                "h3": "H3",
+                                "h4": "H4",
+                                "h5": "H5",
+                                "h6": "H6",
+                                "p": "p (not a heading)"
+                            },
+                            "default_value": "h2",
+                            "return_format": "value",
+                            "ui": 0,
+                            "allow_null": 0,
+                            "key": "field_31f5f9628c782011"
+                        },
+                        {
+                            "type": "number",
+                            "name": "title_width",
+                            "label": "Max title width, em",
+                            "wrapper": {
+                                "width": "15"
+                            },
+                            "min": 5,
+                            "max": 40,
+                            "step": 0.5,
+                            "instructions": "Optional: where a long title wraps on desktop (e.g. 15).",
+                            "key": "field_2dbb7339834bd715"
+                        },
+                        {
+                            "type": "number",
+                            "name": "overlay",
+                            "label": "Overlay, %",
+                            "wrapper": {
+                                "width": "15"
+                            },
+                            "default_value": 30,
+                            "min": 0,
+                            "max": 90,
+                            "step": 5,
+                            "instructions": "Darkens the video under the title and text (only when either is filled).",
+                            "key": "field_3809ec0210bec4f2"
+                        },
+                        {
+                            "type": "textarea",
+                            "name": "text",
+                            "label": "Text",
+                            "wrapper": {
+                                "width": "100"
+                            },
+                            "rows": 3,
+                            "new_lines": "br",
+                            "instructions": "Optional: a few lines under the title. Enter = line break.",
+                            "key": "field_1962f303a31fe478"
                         },
                         {
                             "type": "image",
@@ -5193,5 +5286,5 @@
     "active": true,
     "description": "Page blocks in display order. Pages: shown on the front page and on the “Page builder” template.",
     "show_in_rest": 0,
-    "modified": 1792577361
+    "modified": 1796223998
 }

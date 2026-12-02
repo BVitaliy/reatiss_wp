@@ -64,9 +64,11 @@
   // Zones with the same dot grid. base = dot opacity at rest:
   //   stats cards — faint grid always visible (mockup)
   //   solutions scene / expertise stat rows — invisible, dots only by the cursor
+  // lit = opacity of a dot right under the cursor (default 0.5), swell = its
+  // extra size (default 0.35) — the solutions scene a little brighter (client)
   var AREAS = [
     { root: ".js-stats", host: ".js-stat-dots", base: 0.05 },
-    { root: ".js-solutions", host: ".js-sol-dots", base: 0 },
+    { root: ".js-solutions", host: ".js-sol-dots", base: 0, lit: 0.85, swell: 0.5 },
     // any dark block: <div class="dot-field js-dot-field"> as its first child
     // (expertise stat rows, footer) — reacts to the cursor over its parent
     { host: ".js-dot-field", base: 0, own: true },
@@ -79,10 +81,12 @@
     return (px * parseFloat(getComputedStyle(document.documentElement).fontSize)) / 16;
   }
 
-  function Grid(host, pointer, base) {
+  function Grid(host, pointer, area) {
     this.host = host;
     this.pointer = pointer;
-    this.base = base;
+    this.base = area.base;
+    this.lit = area.lit || 0.5;
+    this.swell = area.swell || 0.35;
     this.canvas = document.createElement("canvas");
     this.ctx = this.canvas.getContext("2d");
     host.appendChild(this.canvas);
@@ -174,9 +178,9 @@
         Math.round(255 + (ACCENT[1] - 255) * mix),
         Math.round(255 + (ACCENT[2] - 255) * mix),
       ];
-      ctx.fillStyle = "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + (base + 0.5 * f) + ")";
+      ctx.fillStyle = "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + (base + this.lit * f) + ")";
       ctx.beginPath();
-      ctx.arc(this.x[j] + ox, this.y[j] + oy, this.r * (1 + 0.35 * f), 0, Math.PI * 2);
+      ctx.arc(this.x[j] + ox, this.y[j] + oy, this.r * (1 + this.swell * f), 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -204,7 +208,7 @@
   AREAS.forEach(function (area) {
     if (area.own) {
       document.querySelectorAll(area.host).forEach(function (host) {
-        setup(host.parentElement, [host], area.base);
+        setup(host.parentElement, [host], area);
       });
       return;
     }
@@ -212,15 +216,14 @@
     if (!root) return;
     var hosts = root.querySelectorAll(area.host);
     if (!hosts.length) return;
-    setup(root, hosts, area.base);
+    setup(root, hosts, area);
   });
 
-  function setup(root, hosts, base) {
+  function setup(root, hosts, area) {
     var pointer = { x: -9999, y: -9999, inside: false };
-    var area = { base: base };
 
     hosts.forEach(function (host) {
-      grids.push(new Grid(host, pointer, area.base));
+      grids.push(new Grid(host, pointer, area));
     });
 
     root.addEventListener("pointermove", function (e) {

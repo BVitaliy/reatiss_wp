@@ -70,9 +70,17 @@
       case "line":
         gsap.set(el, { clipPath: "inset(0% 100% 0% 0%)" });
         break;
-      case "trace":
+      case "trace": {
         gsap.set(el, { clipPath: "inset(-10% 100% -10% 0%)" });
+        // the dash waits (hidden, paused) till the line is drawn in, or it
+        // ran ahead of its line and trail (app-lines.js, _run-line.scss)
+        var runLine = el.closest(".run-line");
+        if (runLine) {
+          runLine.classList.add("is-tracing");
+          runLine.dispatchEvent(new CustomEvent("rts:tracing")); // app-lines.js may be running it already
+        }
         break;
+      }
     }
   }
 
@@ -115,6 +123,14 @@
           clipPath: "inset(-10% 0% -10% 0%)",
           duration: 2.4, ease: "power2.inOut",
           clearProps: "clipPath",
+          onComplete: function () {
+            batch.forEach(function (el) {
+              var runLine = el.closest(".run-line");
+              if (!runLine) return;
+              runLine.classList.remove("is-tracing");
+              runLine.dispatchEvent(new CustomEvent("rts:traced"));
+            });
+          },
         });
         break;
     }

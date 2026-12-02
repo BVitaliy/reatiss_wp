@@ -16,6 +16,8 @@
  * Both clips and the zoom timings are editable in the block: empty videos
  * fall back to the theme's chip clips, empty timings to the ones measured on
  * them (ZOOM in app-solutions.js). One item = one zoom of video 2.
+ * Scroll animation (client, Dec 2): standard (long scroll), fast (×2 frames
+ * per scroll), steps (each scroll plays the next stage — three to the end).
  *
  * @package reatiss
  *
@@ -61,8 +63,11 @@ foreach ( $rts_items as $rts_item ) {
 $rts_scene    = rts_asset( 'js/app-solutions-3d.js' ) . '?v=' . rts_asset_ver( 'js/app-solutions-3d.js' );
 $rts_cta_text = trim( (string) ( $args['cta_text'] ?? '' ) );
 $rts_cta_btn  = rts_has_button( $args['cta_btn'] ?? [] );
+// scroll animation (desktop 3D): standard | fast | steps — app-solutions.js
+// (?solscroll=… previews another one)
+$rts_mode = in_array( $args['scroll_mode'] ?? '', [ 'fast', 'steps' ], true ) ? (string) $args['scroll_mode'] : 'standard';
 ?>
-<section class="home-solutions js-solutions" data-page-theme="dark" data-scene="<?php echo esc_url( $rts_scene ); ?>"<?php echo $rts_zoom ? ' data-zoom="' . esc_attr( (string) wp_json_encode( $rts_zoom ) ) . '"' : ''; ?>>
+<section class="home-solutions home-solutions--<?php echo esc_attr( $rts_mode ); ?> js-solutions" data-page-theme="dark" data-scroll="<?php echo esc_attr( $rts_mode ); ?>" data-scene="<?php echo esc_url( $rts_scene ); ?>"<?php echo $rts_zoom ? ' data-zoom="' . esc_attr( (string) wp_json_encode( $rts_zoom ) ) . '"' : ''; ?>>
 	<?php // cursor-reactive dot grid — invisible at rest, dots light up only around the cursor (app-stats.js, ≥1200) ?>
 	<div class="home-solutions__dots js-sol-dots" aria-hidden="true"></div>
 

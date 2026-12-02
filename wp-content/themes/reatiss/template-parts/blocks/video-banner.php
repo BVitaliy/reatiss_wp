@@ -4,6 +4,8 @@
  * Background loop (muted, desktop / mobile cut) starts near the viewport and
  * pauses off-screen; the poster shows until it plays. The button opens the
  * full video in the fullscreen popup (app-video.js); parallax: app-parallax.js.
+ * Optional title + text over the video (client, Dec 2) — left, as on the home
+ * hero, h2 by default, above the button, with an editable shade.
  *
  * @package reatiss
  *
@@ -18,12 +20,24 @@ $rts_poster    = rts_image_id( $args['poster'] ?? 0 );
 $rts_video     = (string) ( $args['video'] ?? '' );
 $rts_video_mob = (string) ( $args['video_mobile'] ?? '' );
 $rts_full      = (string) ( $args['full_video'] ?? '' );
+$rts_has_title = '' !== trim( (string) ( $args['title'] ?? '' ) );
+$rts_text      = trim( (string) ( $args['text'] ?? '' ) );
+$rts_title_w   = ! empty( $args['title_width'] ) ? (float) $args['title_width'] : 0;
+$rts_overlay   = isset( $args['overlay'] ) && '' !== $args['overlay'] ? max( 0, min( 90, (int) $args['overlay'] ) ) / 100 : 0.3;
 
 if ( ! $rts_poster && '' === $rts_video && '' === $rts_full ) {
 	return;
 }
+
+$rts_classes = 'home-video';
+if ( '' !== $rts_video ) {
+	$rts_classes .= ' js-bg-video-section';
+}
+if ( $rts_has_title || '' !== $rts_text ) {
+	$rts_classes .= ' home-video--title';
+}
 ?>
-<section class="home-video<?php echo '' !== $rts_video ? ' js-bg-video-section' : ''; ?>" data-parallax-media data-parallax-intensity="160">
+<section class="<?php echo esc_attr( $rts_classes ); ?>" data-parallax-media data-parallax-intensity="160">
 	<div class="home-video__media" data-parallax-target>
 		<?php
 		if ( $rts_poster ) {
@@ -38,6 +52,16 @@ if ( ! $rts_poster && '' === $rts_video && '' === $rts_full ) {
 				<?php if ( '' !== $rts_video_mob ) { ?>data-src-mob="<?php echo esc_url( $rts_video_mob ); ?>"<?php } ?>></video>
 		<?php } ?>
 	</div>
+
+	<?php if ( $rts_has_title || '' !== $rts_text ) { ?>
+		<div class="home-video__shade" style="opacity: <?php echo esc_attr( (string) $rts_overlay ); ?>" aria-hidden="true"></div>
+		<div class="container home-video__inner">
+			<?php rts_title( $args, 'h2', 'home-video__title h1 h1--sm', $rts_title_w ? '--title-w: ' . $rts_title_w . 'em' : '' ); ?>
+			<?php if ( '' !== $rts_text ) { ?>
+				<p class="home-video__text text-lg"><?php rts_br( $rts_text ); ?></p>
+			<?php } ?>
+		</div>
+	<?php } ?>
 
 	<?php if ( '' !== $rts_full ) { ?>
 		<button class="home-video__open" type="button"

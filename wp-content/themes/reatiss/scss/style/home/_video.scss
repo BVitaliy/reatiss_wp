@@ -51,6 +51,66 @@
     }
   }
 
+  // ── optional title + text (client, Dec 2): left in the container as on the
+  // home hero (same widths / gap / text colour), the page banner's title size,
+  // over a black shade (opacity from the block); 40 above the button group
+  // (80 from the bottom without one), doesn't drift with the media
+  &__shade {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    pointer-events: none;
+  }
+
+  &__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    height: 100%;
+    text-align: left;
+    padding-top: calc(var(--header-h) + #{rem(6)});
+    padding-bottom: rem(80);
+
+    @include maxMedia(xl) {
+      padding-bottom: 56px;
+    }
+  }
+
+  &:has(&__open) &__inner {
+    padding-bottom: rem(140); // button 50 from the bottom + 50 tall + 40
+
+    @include maxMedia(xl) {
+      padding-bottom: 112px; // 32 + 48 + 32
+    }
+  }
+
+  &__title {
+    max-width: var(--title-w, #{rem(988)});
+    color: var(--clr-white);
+    text-wrap: balance;
+  }
+
+  &__text {
+    max-width: rem(635);
+    color: rgba(255, 255, 255, 0.75);
+    text-wrap: pretty;
+
+    @include maxMedia(xl) {
+      max-width: 460px;
+    }
+  }
+
+  &__title + &__text {
+    margin-top: rem(30);
+
+    @include maxMedia(xl) {
+      margin-top: 20px;
+    }
+  }
+
   // ── controls ──
   &__open {
     position: absolute;

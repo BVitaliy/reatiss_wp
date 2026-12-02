@@ -1289,3 +1289,27 @@ msgstr "Показується, доки відео не запуститься 
 
 msgid "Desktop: left = under the title (shows with the package layers), right = by the die layers. Put the longer list on the right."
 msgstr "Десктоп: ліворуч — під заголовком (з’являється разом із шарами корпусу), праворуч — біля шарів кристала. Довший список ставте праворуч."
+
+msgid "Scroll animation"
+msgstr "Анімація на скрол"
+
+msgid "Desktop 3D scene (≥1200 px). Standard: a long, smooth scroll. Faster: about twice as many frames per scroll. Steps: every scroll plays the next stage — three wheel scrolls to the services. Try any mode on the site before choosing: add ?solscroll=standard, ?solscroll=fast or ?solscroll=steps to the page address."
+msgstr "3D-сцена на десктопі (≥1200 px). Стандартна: довгий плавний скрол. Швидша: приблизно вдвічі більше кадрів на один скрол. Кроками: кожен скрол програє наступний етап — до послуг за три прокрутки коліщатком. Спробуйте будь-який варіант на сайті до вибору: додайте до адреси сторінки ?solscroll=standard, ?solscroll=fast або ?solscroll=steps."
+
+msgid "Standard"
+msgstr "Стандартна"
+
+msgid "Faster"
+msgstr "Швидша"
+
+msgid "Steps (three scrolls)"
+msgstr "Кроками (три скроли)"
+
+msgid "Optional: a heading over the video, as on the page banner. Enter = line break. Empty — the video alone."
+msgstr "Необов’язково: заголовок поверх відео, як на банері сторінки. Enter — новий рядок. Порожньо — лише відео."
+
+msgid "Darkens the video under the title and text (only when either is filled)."
+msgstr "Затемнює відео під заголовком і текстом (лише якщо щось із них заповнено)."
+
+msgid "Optional: a few lines under the title. Enter = line break."
+msgstr "Необов’язково: кілька рядків під заголовком. Enter — новий рядок."

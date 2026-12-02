@@ -83,6 +83,11 @@ logs/             — custom logs (rts_log()), gitignored
   and the six reports still named after the old seed (+ the 13th report). QA: `?solp=0..1`
   (headless: suppress the promo popup via sessionStorage `reatiss-promo-service` / `reatiss-toast-closed`).
   Since Nov 16 the block is edited in WP only (the markup is no longer the source for it).
+  Client edits (Dec 2): the die layers' final spots are solved against the last shot's camera
+  (`dieLayout()` — equal gaps on screen, left edges in line); hover dots brighter (`lit` / `swell` in
+  app-stats.js AREAS, no chip hole in 3D); mobile list without illustrations; block field «Scroll
+  animation» = standard | fast (half the length) | steps (three stops, each scroll glides to the next
+  with Lenis locked) — class `home-solutions--{mode}`, preview any with `?solscroll=`.
 - `js/app-solutions.js`: reads optional `data-zoom` (`[[in, out], …]` seconds of the layers clip,
   one pair per item) from the section — the block's videos and zoom timings are editable; empty
   = the theme's `video/chip1|2.mp4` and the measured `ZOOM`.
@@ -97,7 +102,14 @@ logs/             — custom logs (rts_log()), gitignored
   white glass at the top of inner pages (`header--light`), `#04041ce8` (blur 8) once scrolled; only its
   colour fades. `.header__inner` has no background of its own (two layers showed).
 - Title reveal = words rise in (`app-titles.js`); the markup's 0/1 "decode" is gone (titles + statement).
-- Running lines: 1.3× faster than `data-duration` + a fading tail of dash copies (`app-lines.js`).
+- Running lines: 1.3× faster than `data-duration` + a fading tail of dash copies (`app-lines.js`);
+  "snail" trail (client, Dec 2): the dash drags a blue trail `TRAIL_LEN` px long (stacked one-dash pieces
+  on `pathLength="1"`, paler towards the end; attr `stroke-dashoffset` — GSAP rounds the CSS px value),
+  it breathes and blue beads creep along it (masked, `_run-line.scss`), fades at the lap's end; built by
+  the script, no markup. While app-animations.js "trace" wipes the line in, `.run-line.is-tracing`
+  hides + pauses the dash and trail (events `rts:tracing` / `rts:traced`) — they set off together after.
+- Video banner: optional title (h2 by default) + text over the video, left as on the home hero, above the
+  centred button, own shade.
 - Section partials take every text from fields; decorative run-lines (`.run-line` SVG paths)
   stay hardcoded in the block partials, as in the markup.
 - Menus come from WP (`RTS_Nav_Walker` adds `.is-active` / `aria-current`); app-header.js's

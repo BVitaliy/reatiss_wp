@@ -24,6 +24,16 @@
   var svg = section.querySelector(".js-solutions-leads");
   if (!reveal || !layers) return;
 
+  // WP: scroll animation of the 3D scene — the block's setting (data-scroll),
+  // ?solscroll=standard|fast|steps previews another; the class sets the
+  // section's length (_solutions.scss)
+  var MODES = ["standard", "fast", "steps"];
+  var modeMatch = /[?&]solscroll=(\w+)/.exec(location.search);
+  var mode = modeMatch && MODES.indexOf(modeMatch[1]) > -1 ? modeMatch[1] : section.getAttribute("data-scroll") || "standard";
+  MODES.forEach(function (m) {
+    section.classList.toggle("home-solutions--" + m, m === mode);
+  });
+
   var hasGsap = typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined";
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -320,7 +330,7 @@
       import(SCENE_URL)
         .then(function (mod) {
           if (dead) return;
-          destroy = mod.mount(section, { gsap: gsap, ScrollTrigger: ScrollTrigger, debugProgress: debugProgress, imgBase: window.reatissThemeUrl || "", bare: bare });
+          destroy = mod.mount(section, { gsap: gsap, ScrollTrigger: ScrollTrigger, debugProgress: debugProgress, imgBase: window.reatissThemeUrl || "", bare: bare, mode: mode });
           if (debugProgress !== null) {
             var y = section.getBoundingClientRect().top + window.scrollY + range() * debugProgress;
             if (window.lenis) window.lenis.scrollTo(y, { immediate: true, force: true });
