@@ -1102,11 +1102,11 @@ export function mount(section, { gsap, ScrollTrigger, debugProgress = null, imgB
   }
 
   // The die column (client, Dec 2): equal gaps between the layers on screen
-  // — a little more than the widest one used to be — and their left edges on
+  // (Dec 4: a third tighter than first) — and their left edges on
   // one vertical line, as the package column's inner edges. Equal steps in
   // the world come out uneven through the perspective, so the spots are
   // solved against the final shot's camera (the layer stack's centre stays).
-  const DIE_GAP = 0.42; // gap on screen, × the mean layer height
+  const DIE_GAP = 0.28; // gap on screen, × the mean layer height (client, Dec 4: a third less)
   const DIE_FROM = dieSpot.map((s) => s.y); // the old even steps
   const probe = new THREE.PerspectiveCamera();
   const pv = new THREE.Vector3();

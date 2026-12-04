@@ -103,9 +103,10 @@ logs/             — custom logs (rts_log()), gitignored
   colour fades. `.header__inner` has no background of its own (two layers showed).
 - Title reveal = words rise in (`app-titles.js`); the markup's 0/1 "decode" is gone (titles + statement).
 - Running lines: 1.3× faster than `data-duration` + a fading tail of dash copies (`app-lines.js`);
-  "snail" trail (client, Dec 2): the dash drags a blue trail `TRAIL_LEN` px long (stacked one-dash pieces
-  on `pathLength="1"`, paler towards the end; attr `stroke-dashoffset` — GSAP rounds the CSS px value),
-  it breathes and blue beads creep along it (masked, `_run-line.scss`), fades at the lap's end; built by
+  "snail" trail (client, Dec 2 / 4): the dash drags a blue trail `TRAIL_LEN` px long — `TRAIL_PIECES`
+  stacked translucent one-dash pieces on `pathLength="1"`, a smooth fade to its end (attr
+  `stroke-dashoffset` — GSAP rounds the CSS px value) — breathing; after the lap it slides off the line's
+  end the way it moves (no beads / dashes — client); built by
   the script, no markup. While app-animations.js "trace" wipes the line in, `.run-line.is-tracing`
   hides + pauses the dash and trail (events `rts:tracing` / `rts:traced`) — they set off together after.
 - Video banner: optional title (h2 by default) + text over the video, left as on the home hero, above the

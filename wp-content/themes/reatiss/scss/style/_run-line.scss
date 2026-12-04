@@ -33,39 +33,18 @@
   }
 
 
-  // "snail" trail (app-lines.js, client Dec 2): pieces of the line ending at
-  // the dash, stacked (paler towards the end), breathing; beads creep along
-  // it, masked to the trail. Widths and the pieces' dashes come from the
-  // script (screen px → the SVG's units, pathLength 1).
-  &__trail,
-  &__trail-mask,
-  &__glint {
-    fill: none;
-  }
-
+  // "snail" trail (app-lines.js, client Dec 2 / 4): stacked pieces of the
+  // line ending at the dash — each a little blue, together a smooth fade from
+  // the dash to the trail's end — breathing. Widths and the pieces' dashes
+  // come from the script (screen px → the SVG's units, pathLength 1).
   &__trail {
+    fill: none;
     stroke: var(--clr-accent);
-    opacity: 0.4;
+    opacity: 0.16;
   }
 
   &__trail-body {
     animation: run-line-breathe 2.4s ease-in-out infinite alternate;
-  }
-
-  &__trail-mask {
-    stroke: #fff;
-  }
-
-  // beads of full blue on the paler trail (light ones on dark sections)
-  &__glint {
-    stroke: var(--clr-accent);
-    stroke-linecap: round;
-    stroke-dasharray: 0.006 0.03;
-    animation: run-line-glint 1.6s linear infinite;
-  }
-
-  &--dark &__glint {
-    stroke: #a9c1ff;
   }
 
   // on dark sections (Figma: white 20%)
@@ -127,12 +106,5 @@
 
   to {
     opacity: 1;
-  }
-}
-
-// one pattern period (0.006 + 0.03) forward along the line
-@keyframes run-line-glint {
-  to {
-    stroke-dashoffset: -0.036;
   }
 }
